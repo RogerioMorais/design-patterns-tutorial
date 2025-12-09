@@ -72,9 +72,9 @@ class InterfaceApp {
             item.innerHTML = `
                 <h4>${produto.nome}</h4>
                 <p><strong>Tipo:</strong> ${produto.tipo}</p>
-                <p><strong>Preço:</strong> R$ ${produto.preco.toFixed(2)}</p>
-                <p><strong>Frete:</strong> R$ ${produto.frete.toFixed(2)}</p>
-                <small>${produto.descricao}</small>
+                <p><strong>Preço:</strong> R$ ${(produto.preco || 0).toFixed(2)}</p>
+                <p><strong>ID:</strong> ${produto.id}</p>
+                <small>Criado via Factory Method - ${produto.tipo}</small>
             `;
             
             container.appendChild(item);

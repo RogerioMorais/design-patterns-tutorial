@@ -1,15 +1,18 @@
 // src/app.js - Servidor principal da aplicação
-// VERSÃO COM PADRÃO SINGLETON APLICADO
-// Esta versão resolve o problema de múltiplas configurações usando o padrão Singleton
+// VERSÃO COM PADRÕES SINGLETON E FACTORY METHOD APLICADOS
+// Esta versão resolve problemas de configuração e criação de objetos
 
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const path = require('path');
 
-// ✅ SOLUÇÃO: Padrão Singleton aplicado
+// ✅ SOLUÇÃO: Padrão Singleton aplicado - Configuração única
 // Agora temos uma única fonte de configuração confiável
 const configuracao = require('./padroes/singleton-configuracao');
+
+// ✅ SOLUÇÃO: Padrão Factory Method aplicado - Criação de produtos
+const gerenciadorProdutos = require('./padroes/factory-produtos');
 
 const app = express();
 
@@ -28,42 +31,9 @@ function logarErro(mensagem) {
   console.error(`[ERROR] ${new Date().toISOString()}: ${mensagem}`);
 }
 
-// PROBLEMA 3: Factory Pattern ausente - Criação de objetos hardcoded
-function criarProduto(tipo, nome, preco) {
-  if (tipo === 'fisico') {
-    return {
-      tipo: 'fisico',
-      nome,
-      preco,
-      peso: 1.0,
-      dimensoes: { largura: 10, altura: 10, profundidade: 10 },
-      calcularFrete: function() { return this.peso * 5; },
-      toString: function() { return `Produto Físico: ${this.nome}`; }
-    };
-  } else if (tipo === 'digital') {
-    return {
-      tipo: 'digital',
-      nome,
-      preco,
-      tamanhoArquivo: 100,
-      formatoArquivo: 'PDF',
-      calcularFrete: function() { return 0; },
-      toString: function() { return `Produto Digital: ${this.nome}`; }
-    };
-  } else if (tipo === 'servico') {
-    return {
-      tipo: 'servico',
-      nome,
-      preco,
-      duracaoHoras: 2,
-      localAtendimento: 'online',
-      calcularFrete: function() { return 0; },
-      toString: function() { return `Serviço: ${this.nome}`; }
-    };
-  }
-  // Problema: Sem tratamento adequado para tipos desconhecidos
-  return null;
-}
+// ✅ PROBLEMA RESOLVIDO: Factory Pattern aplicado!
+// A função criarProduto() hardcoded foi substituída pelo Factory Method
+// Agora a criação é delegada para factories específicas e extensíveis
 
 // PROBLEMA 4: Strategy Pattern ausente - Cálculo de desconto hardcoded
 function calcularDesconto(tipoDesconto, valor, produto) {
@@ -153,54 +123,37 @@ app.get('/health', (req, res) => {
 app.get('/api/produtos', (req, res) => {
   logarInfo('Requisição para listar produtos');
   
-  // Lista de produtos hardcoded - Adaptado para JSON
-  const produtos = [
-    {
-      tipo: 'fisico',
-      nome: 'Livro Design Patterns',
-      preco: 89.90,
-      peso: 1.0,
-      dimensoes: { largura: 10, altura: 10, profundidade: 10 },
-      frete: 5.0, // peso * 5
-      descricao: 'Produto Físico: Livro Design Patterns'
-    },
-    {
-      tipo: 'digital', 
-      nome: 'E-book JavaScript',
-      preco: 29.90,
-      tamanhoArquivo: 100,
-      formatoArquivo: 'PDF',
-      frete: 0,
-      descricao: 'Produto Digital: E-book JavaScript'
-    },
-    {
-      tipo: 'servico',
-      nome: 'Consultoria de Arquitetura', 
-      preco: 150.00,
-      duracaoHoras: 2,
-      localAtendimento: 'online',
-      frete: 0,
-      descricao: 'Serviço: Consultoria de Arquitetura'
-    }
-  ];
-  
-  res.json(produtos);
+  try {
+    // ✅ SOLUÇÃO: Usando Factory Method para criar produtos
+    const produtos = [
+      gerenciadorProdutos.criarProduto('fisico', 'Livro Design Patterns', 89.90, { peso: 1.5 }),
+      gerenciadorProdutos.criarProduto('digital', 'E-book JavaScript', 29.90, { formatoArquivo: 'EPUB' }),
+      gerenciadorProdutos.criarProduto('servico', 'Consultoria de Arquitetura', 150.00, { duracaoHoras: 3 })
+    ].map(produto => produto.obterDetalhes()); // Converter para JSON serializável
+    
+    res.json(produtos);
+    
+  } catch (erro) {
+    logarErro(`Erro ao criar produtos: ${erro.message}`);
+    res.status(500).json({ erro: 'Erro interno do servidor' });
+  }
 });
 
 app.post('/api/carrinho/adicionar', (req, res) => {
   const { tipo, nome, preco, quantidade } = req.body;
   
   try {
-    const produto = criarProduto(tipo, nome, preco);
-    if (!produto) {
-      return res.status(400).json({ erro: 'Tipo de produto inválido' });
-    }
+    // ✅ SOLUÇÃO: Usando Factory Method para criar produto
+    const produto = gerenciadorProdutos.criarProduto(tipo, nome, preco);
     
     const item = adicionarAoCarrinho(produto, quantidade);
     res.json({ sucesso: true, item: item });
     
   } catch (erro) {
     logarErro(`Erro ao adicionar ao carrinho: ${erro.message}`);
+    if (erro.message.includes('Tipo de produto não suportado')) {
+      return res.status(400).json({ erro: erro.message });
+    }
     res.status(500).json({ erro: 'Erro interno do servidor' });
   }
 });
@@ -250,9 +203,141 @@ app.get('/api/singleton/demo', (req, res) => {
   });
 });
 
+// ✅ NOVA ROTA: Demonstra o padrão Factory Method EM AÇÃO
+app.get('/api/factory/demo', (req, res) => {
+  logarInfo('🏭 Demonstrando Factory Method em ação...');
+  
+  try {
+    // Array para capturar os logs do processo
+    const logs = [];
+    
+    // Intercepta console.log para capturar o processo
+    const originalLog = console.log;
+    console.log = (...args) => {
+      logs.push(args.join(' '));
+      originalLog(...args);
+    };
+    
+    // === DEMONSTRAÇÃO DO FACTORY METHOD ===
+    
+    // 1. Criar produto físico
+    logs.push('1️⃣ Criando produto FÍSICO via Factory Method:');
+    logs.push('   Cliente → GerenciadorProdutos.criarProduto("fisico", ...)');
+    logs.push('   Gerenciador → FabricaProdutoFisico.processarPedido()');
+    logs.push('   Factory Física → criarProduto() → new ProdutoFisico()');
+    
+    const produtoFisico = gerenciadorProdutos.criarProduto('fisico', 'Livro Design Patterns', 89.90, { peso: 1.5 });
+    
+    logs.push(`   ✅ Resultado: ${produtoFisico.constructor.name} criado!`);
+    logs.push('');
+    
+    // 2. Criar produto digital
+    logs.push('2️⃣ Criando produto DIGITAL via Factory Method:');
+    logs.push('   Cliente → GerenciadorProdutos.criarProduto("digital", ...)');
+    logs.push('   Gerenciador → FabricaProdutoDigital.processarPedido()');
+    logs.push('   Factory Digital → criarProduto() → new ProdutoDigital()');
+    
+    const produtoDigital = gerenciadorProdutos.criarProduto('digital', 'E-book JavaScript', 29.90, { tamanhoMB: 50 });
+    
+    logs.push(`   ✅ Resultado: ${produtoDigital.constructor.name} criado!`);
+    logs.push('');
+    
+    // 3. Criar serviço
+    logs.push('3️⃣ Criando SERVIÇO via Factory Method:');
+    logs.push('   Cliente → GerenciadorProdutos.criarProduto("servico", ...)');
+    logs.push('   Gerenciador → FabricaProdutoServico.processarPedido()');
+    logs.push('   Factory Serviço → criarProduto() → new ProdutoServico()');
+    
+    const produtoServico = gerenciadorProdutos.criarProduto('servico', 'Consultoria Tech', 150.00, { duracaoHoras: 3 });
+    
+    logs.push(`   ✅ Resultado: ${produtoServico.constructor.name} criado!`);
+    logs.push('');
+    
+    // 4. Demonstrar erro
+    logs.push('4️⃣ Testando tipo INEXISTENTE (tratamento de erro):');
+    logs.push('   Cliente → GerenciadorProdutos.criarProduto("inexistente", ...)');
+    logs.push('   Gerenciador → ❌ Factory não encontrada!');
+    
+    let erroTipoInvalido = null;
+    try {
+      gerenciadorProdutos.criarProduto('inexistente', 'Produto Erro', 0);
+    } catch (erro) {
+      erroTipoInvalido = erro.message;
+      logs.push(`   ❌ Erro capturado: ${erro.message}`);
+    }
+    logs.push('');
+    
+    // Restaura console.log
+    console.log = originalLog;
+    
+    // === COMPARAÇÃO ANTES vs DEPOIS ===
+    logs.push('🔍 COMPARAÇÃO: Código ANTES vs DEPOIS');
+    logs.push('');
+    logs.push('❌ ANTES (Hardcoded):');
+    logs.push('   function criarProduto(tipo, nome, preco) {');
+    logs.push('     if (tipo === "fisico") return { /* objeto físico */ };');
+    logs.push('     if (tipo === "digital") return { /* objeto digital */ };');
+    logs.push('     if (tipo === "servico") return { /* objeto serviço */ };');
+    logs.push('     return null; // ❌ Sem tratamento adequado');
+    logs.push('   }');
+    logs.push('');
+    logs.push('✅ DEPOIS (Factory Method):');
+    logs.push('   // Cada factory decide qual produto criar');
+    logs.push('   FabricaProdutoFisico.criarProduto() → ProdutoFisico');
+    logs.push('   FabricaProdutoDigital.criarProduto() → ProdutoDigital');
+    logs.push('   FabricaProdutoServico.criarProduto() → ProdutoServico');
+    logs.push('   // ✅ Extensível, testável, tratamento de erro');
+    
+    res.json({
+      titulo: '🏭 Factory Method Pattern - Demonstração Prática',
+      processo: logs,
+      produtosCriados: {
+        fisico: {
+          tipo: produtoFisico.constructor.name,
+          detalhes: produtoFisico.obterDetalhes(),
+          factoryUsada: 'FabricaProdutoFisico'
+        },
+        digital: {
+          tipo: produtoDigital.constructor.name,
+          detalhes: produtoDigital.obterDetalhes(),
+          factoryUsada: 'FabricaProdutoDigital'
+        },
+        servico: {
+          tipo: produtoServico.constructor.name,
+          detalhes: produtoServico.obterDetalhes(),
+          factoryUsada: 'FabricaProdutoServico'
+        }
+      },
+      erroTratado: erroTipoInvalido,
+      vantagensComprovadas: [
+        '✅ Cada factory cria apenas um tipo específico',
+        '✅ Cliente não precisa de switch/if complexos',
+        '✅ Fácil adicionar novos tipos (nova factory)',
+        '✅ Tratamento adequado de erros',
+        '✅ Princípio Open/Closed respeitado',
+        '✅ Responsabilidade única para cada factory'
+      ],
+      factoryMethodEssencia: 'Subclasses decidem qual classe instanciar',
+      linkDocumentacao: '/factory-method-docs.html'
+    });
+    
+  } catch (erro) {
+    logarErro(`Erro na demonstração Factory: ${erro.message}`);
+    res.status(500).json({ 
+      erro: 'Erro na demonstração',
+      detalhes: erro.message
+    });
+  }
+});
+
 // ✅ ROTA: Servir documentação do Singleton
 app.get('/docs/singleton', (req, res) => {
   res.sendFile(path.join(__dirname, '../public/singleton-docs.html'));
+});
+
+// ✅ ROTA: Servir documentação do Factory Method
+app.get('/docs/factory-method', (req, res) => {
+  res.sendFile(path.join(__dirname, '../public/factory-method-docs.html'));
 });
 
 // Middleware de tratamento de erros global
