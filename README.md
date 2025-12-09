@@ -11,7 +11,8 @@ Este projeto demonstra como os padrões de projeto podem resolver problemas comu
 ### Branches do Projeto
 - **`main`** - Versão inicial com problemas de design
 - **`pattern-singleton`** - Aplica o padrão Singleton
-- **`pattern-factory`** - Adiciona Factory Method
+- **`pattern-simple-factory`** - Adiciona Simple Factory (padrão extra, não-GoF)
+- **`pattern-factory-method`** - Evolui para Factory Method (GoF oficial)
 - **`pattern-abstract-factory`** - Adiciona Abstract Factory
 - ... (uma branch para cada padrão)
 - **`all-patterns`** - Versão final com todos os padrões aplicados
@@ -20,10 +21,11 @@ Este projeto demonstra como os padrões de projeto podem resolver problemas comu
 
 ### 🏗️ Padrões Criacionais (Creational Patterns)
 1. **Singleton** - Garante uma única instância de uma classe
-2. **Factory Method** - Cria objetos sem especificar suas classes exatas
-3. **Abstract Factory** - Cria famílias de objetos relacionados
-4. **Builder** - Constrói objetos complexos passo a passo
-5. **Prototype** - Cria objetos clonando instâncias existentes
+2. **Simple Factory** - ⚠️ *Padrão Extra (não-GoF)* - Criação básica de objetos
+3. **Factory Method** - Cria objetos sem especificar suas classes exatas
+4. **Abstract Factory** - Cria famílias de objetos relacionados
+5. **Builder** - Constrói objetos complexos passo a passo
+6. **Prototype** - Cria objetos clonando instâncias existentes
 
 ### 🔗 Padrões Estruturais (Structural Patterns)
 6. **Adapter** - Permite que classes incompatíveis trabalhem juntas
@@ -63,11 +65,7 @@ cd desingPatterns
 
 2. **Execute o container (com hot reload):**
 ```bash
-<<<<<<< HEAD
-docker-compose up --build
-=======
 npm run docker:up
->>>>>>> pattern-simple-factory
 ```
 O projeto irá:
 - 🚀 Iniciar na porta 3000
@@ -76,18 +74,13 @@ O projeto irá:
 
 3. **Acesse a aplicação:**
 - Aplicação: `http://localhost:3000`
-<<<<<<< HEAD
-- API Singleton Demo: `http://localhost:3000/api/singleton/demo`
-
-4. **Para parar:**
-```bash
-docker-compose down
-=======
+- API Singleton Demo: `http://localhost:3000/api/singleton/demo`  
+- API Simple Factory Demo: `http://localhost:3000/api/simple-factory/demo`
+- API Factory Method Demo: `http://localhost:3000/api/produtos`
 
 4. **Para parar:**
 ```bash
 npm run docker:down
->>>>>>> pattern-simple-factory
 ```
 
 ### Desenvolvimento Local
@@ -110,30 +103,17 @@ npm start
 ## 🔧 Comandos Úteis
 
 ```bash
-<<<<<<< HEAD
-# Docker
-npm run docker:up     # Iniciar com Docker (recomendado)
-npm run docker:down   # Parar container
-
-# Desenvolvimento
-npm run dev           # Desenvolvimento local com nodemon
-=======
 # Docker (recomendado para curso)
 npm run docker:up     # Iniciar com hot reload
 npm run docker:down   # Parar container
 
 # Desenvolvimento local
 npm run dev           # Desenvolvimento com nodemon
->>>>>>> pattern-simple-factory
 npm start            # Produção local
 
 # Qualidade
 npm test             # Executar testes
-<<<<<<< HEAD
-npm run lint         # Verificar qualidade do código
-=======
 npm run lint         # Verificar código
->>>>>>> pattern-simple-factory
 ```
 
 ## 📚 Como Estudar

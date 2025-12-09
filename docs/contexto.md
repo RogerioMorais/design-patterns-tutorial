@@ -39,12 +39,15 @@
 - ✅ Frontend carregando produtos via Factory Method
 
 **Próximo Padrão:** Observer Pattern (para resolver logging acoplado)
-=======
-### Branch Atual: `pattern-simple-factory`
-**Status:** ✅ Simple Factory IMPLEMENTADO E FUNCIONANDO
 
-**Padrões Implementados:**
-1. ✅ **Simple Factory Pattern** - Criação centralizada de produtos (branch: pattern-simple-factory) **← ATUAL**
+**✅ MANUTENÇÃO CONCLUÍDA - README.md:**
+- ✅ **README.md está ATUALIZADO** - conflitos resolvidos, inclui Simple Factory + Factory Method
+- ✅ Lista de padrões implementados reflete Simple Factory (padrão extra, não Gang of Four)
+- ✅ Factory Method documentado como "evolução do Simple Factory"
+- ✅ Conflitos de merge resolvidos (não há mais <<<<<<< HEAD)
+- ✅ Comandos e URLs de exemplo atualizados para incluir todas as APIs
+- ✅ **REGRA:** README.md deve ser atualizado SEMPRE que o escopo mudar
+
 2. ⏳ **Singleton Pattern** - Disponível em branch pattern-singleton
 3. ⏳ **Factory Method Pattern** - Disponível em branch pattern-factory-method
 
@@ -436,6 +439,8 @@
 3. **NÃO invente** conteúdo de arquivos - leia o estado real
 4. **CONFIRME a branch atual** antes de fazer modificações
 5. **VERIFIQUE qual padrão está implementado** atualmente
+6. **⚠️ VERIFIQUE se README.md precisa atualização** após mudanças no escopo
+7. **⚠️ RESOLVA conflitos de merge** no README.md se existirem
 
 ### 🔍 COMANDOS DE VERIFICAÇÃO RECOMENDADOS:
 
@@ -451,6 +456,9 @@ ls -la src/padroes/
 
 # Verificar estrutura da interface
 grep -A 5 -B 5 "Factory Method\|Singleton" public/index.html
+
+# Verificar README.md por conflitos
+grep -n "<<<<<<" README.md
 ```
 
 ### 🚫 ERROS COMUNS A EVITAR:
@@ -487,6 +495,9 @@ grep -A 5 -B 5 "Factory Method\|Singleton" public/index.html
 - Documentar novas decisões importantes neste arquivo
 - **Demonstrar evolução dos padrões** (Simple Factory como base)
 - **Integrar links de documentação nos cards**
+- **⚠️ SEMPRE ATUALIZAR README.md** quando o escopo mudar
+- **⚠️ README.md deve refletir padrões implementados** corretamente
+- **⚠️ Resolver conflitos de merge no README.md** imediatamente
 
 ### Para Continuidade das Branches
 - **Evolução natural:** Simple Factory → Factory Method → Observer...
@@ -495,6 +506,8 @@ grep -A 5 -B 5 "Factory Method\|Singleton" public/index.html
 - Manter rotas `/api/[pattern]/demo` para teste dos padrões
 - **Mostrar comparações entre padrões** (evolutivo)
 - **Não quebrar funcionalidades anteriores**
+- **⚠️ ATUALIZAR README.md** sempre que implementar novo padrão
+- **⚠️ Verificar e corrigir conflitos** no README.md após merges
 
 ### Estratégia Pedagógica
 - **Simple Factory como introdução** aos padrões de criação
