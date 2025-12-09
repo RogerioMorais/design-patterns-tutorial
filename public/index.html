@@ -5,11 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Design Patterns Tutorial - E-commerce Didático</title>
     <link rel="stylesheet" href="css/style.css">
+    <style>
+        .extra-pattern {
+            border-left: 4px solid #ff9a56 !important;
+            background: linear-gradient(45deg, #fff4e6, #fff8f0) !important;
+        }
+        .extra-pattern h3 {
+            color: #d84315 !important;
+        }
+    </style>
 </head>
 <body>
     <header>
         <h1>🛒 E-commerce Didático</h1>
-        <p>Demonstração dos Problemas de Design - Versão Inicial</p>
+        <p>Demonstração dos Design Patterns - Simple Factory Implementado</p>
     </header>
 
     <main>
@@ -22,9 +31,18 @@
                     <span class="padrao-solucao">Solução: Padrão Singleton</span>
                 </div>
                 <div class="problema-card">
-                    <h3>2. Factory Pattern Ausente</h3>
-                    <p>Criação de produtos hardcoded e acoplada</p>
-                    <span class="padrao-solucao">Solução: Factory Method</span>
+                    <h3>2. ✅ Simple Factory Pattern</h3>
+                    <p>Centralização básica da criação de produtos</p>
+                    <span class="padrao-solucao">
+                        <a href="/simple-factory-docs.html" target="_blank" style="color: white; text-decoration: none;">
+                            📖 Padrão Aplicado - Ver Documentação
+                        </a>
+                    </span>
+                </div>
+                <div class="problema-card extra-pattern">
+                    <h3>2.5 🏭 Factory Method (Gang of Four)</h3>
+                    <p>Evolução extensível do Simple Factory</p>
+                    <span class="padrao-solucao">Padrão Gang of Four - Próximo</span>
                 </div>
                 <div class="problema-card">
                     <h3>3. Observer Pattern Ausente</h3>

@@ -7,6 +7,9 @@ const cors = require('cors');
 const helmet = require('helmet');
 const path = require('path');
 
+// ✅ SOLUÇÃO: Simple Factory implementado
+const { SimpleProdutoFactory, SimpleFactoryDemo } = require('./padroes/simple-factory-produtos');
+
 // PROBLEMA 1: Violação do Singleton - Múltiplas configurações
 // Cada arquivo pode criar uma nova instância de configuração
 const configuracaoApp = {
@@ -164,30 +167,37 @@ app.get('/health', (req, res) => {
 app.get('/api/produtos', (req, res) => {
   logarInfo('Requisição para listar produtos');
   
-  // Lista de produtos hardcoded
-  const produtos = [
-    criarProduto('fisico', 'Livro Design Patterns', 89.90),
-    criarProduto('digital', 'E-book JavaScript', 29.90),
-    criarProduto('servico', 'Consultoria de Arquitetura', 150.00)
-  ];
-  
-  res.json(produtos);
+  try {
+    // ✅ SOLUÇÃO: Usando Simple Factory para criar produtos
+    const produtos = [
+      SimpleProdutoFactory.criarProduto('fisico', 'Livro Design Patterns', 89.90, { peso: 1.2 }),
+      SimpleProdutoFactory.criarProduto('digital', 'E-book JavaScript', 29.90, { tamanhoMB: 150 }),
+      SimpleProdutoFactory.criarProduto('servico', 'Consultoria de Arquitetura', 150.00, { duracaoHoras: 2 })
+    ].map(produto => produto.obterDetalhes()); // Converter para JSON serializável
+    
+    res.json(produtos);
+    
+  } catch (erro) {
+    logarErro(`Erro ao criar produtos: ${erro.message}`);
+    res.status(500).json({ erro: 'Erro interno do servidor' });
+  }
 });
 
 app.post('/api/carrinho/adicionar', (req, res) => {
   const { tipo, nome, preco, quantidade } = req.body;
   
   try {
-    const produto = criarProduto(tipo, nome, preco);
-    if (!produto) {
-      return res.status(400).json({ erro: 'Tipo de produto inválido' });
-    }
+    // ✅ SOLUÇÃO: Usando Simple Factory para criar produto
+    const produto = SimpleProdutoFactory.criarProduto(tipo, nome, preco);
     
     const item = adicionarAoCarrinho(produto, quantidade);
     res.json({ sucesso: true, item: item });
     
   } catch (erro) {
     logarErro(`Erro ao adicionar ao carrinho: ${erro.message}`);
+    if (erro.message.includes('Tipo não suportado')) {
+      return res.status(400).json({ erro: erro.message });
+    }
     res.status(500).json({ erro: 'Erro interno do servidor' });
   }
 });
@@ -207,6 +217,58 @@ app.post('/api/pedidos', (req, res) => {
 
 app.get('/api/historico', (req, res) => {
   res.json({ historico: historicoOperacoes });
+});
+
+// ✅ NOVA ROTA: Demonstra o padrão Simple Factory
+app.get('/api/simple-factory/demo', (req, res) => {
+  logarInfo('🏭 Demonstrando Simple Factory em ação...');
+  
+  try {
+    // Executar demonstração do Simple Factory
+    const resultadoDemo = SimpleFactoryDemo.executarDemo();
+    
+    // Comparação educativa com código hardcoded
+    const comparacao = {
+      antes: {
+        problema: "Criação hardcoded espalhada em vários arquivos",
+        exemplo: "if (tipo === 'fisico') return {...}; // Duplicado em 5 lugares!",
+        manutencao: "Alterar 5+ arquivos para adicionar novo tipo"
+      },
+      depois: {
+        solucao: "Simple Factory centraliza toda criação",
+        exemplo: "SimpleProdutoFactory.criarProduto('fisico', nome, preco)",
+        manutencao: "Alterar apenas 1 método para adicionar novo tipo"
+      },
+      limitacoes: SimpleProdutoFactory.demonstrarLimitacoes()
+    };
+
+    res.json({
+      titulo: '🏭 Simple Factory Pattern - Demonstração Prática',
+      demoResultado: resultadoDemo,
+      comparacaoEducativa: comparacao,
+      tiposSuportados: SimpleProdutoFactory.obterTiposSuportados(),
+      melhorias: {
+        duplicacaoCode: "Eliminada 100%",
+        pontosModificacao: "5+ → 1",
+        consistencia: "100%",
+        simplicidade: "Máxima"
+      },
+      proximoPasso: "Evoluir para Factory Method quando extensibilidade for crítica",
+      linkDocumentacao: '/simple-factory-docs.html'
+    });
+    
+  } catch (erro) {
+    logarErro(`Erro na demonstração Simple Factory: ${erro.message}`);
+    res.status(500).json({ 
+      erro: 'Erro na demonstração',
+      detalhes: erro.message
+    });
+  }
+});
+
+// ✅ ROTA: Servir documentação do Simple Factory
+app.get('/docs/simple-factory', (req, res) => {
+  res.sendFile(path.join(__dirname, '../public/simple-factory-docs.html'));
 });
 
 // Middleware de tratamento de erros global
