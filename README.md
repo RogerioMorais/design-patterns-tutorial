@@ -53,7 +53,7 @@ Este projeto demonstra como os padrões de projeto podem resolver problemas comu
 - Docker
 - Git
 
-### Executando com Docker
+### Executando com Docker (Recomendado)
 
 1. **Clone o repositório:**
 ```bash
@@ -63,7 +63,11 @@ cd desingPatterns
 
 2. **Execute o container (com hot reload):**
 ```bash
+<<<<<<< HEAD
 docker-compose up --build
+=======
+npm run docker:up
+>>>>>>> pattern-simple-factory
 ```
 O projeto irá:
 - 🚀 Iniciar na porta 3000
@@ -72,11 +76,18 @@ O projeto irá:
 
 3. **Acesse a aplicação:**
 - Aplicação: `http://localhost:3000`
+<<<<<<< HEAD
 - API Singleton Demo: `http://localhost:3000/api/singleton/demo`
 
 4. **Para parar:**
 ```bash
 docker-compose down
+=======
+
+4. **Para parar:**
+```bash
+npm run docker:down
+>>>>>>> pattern-simple-factory
 ```
 
 ### Desenvolvimento Local
@@ -99,17 +110,30 @@ npm start
 ## 🔧 Comandos Úteis
 
 ```bash
+<<<<<<< HEAD
 # Docker
 npm run docker:up     # Iniciar com Docker (recomendado)
 npm run docker:down   # Parar container
 
 # Desenvolvimento
 npm run dev           # Desenvolvimento local com nodemon
+=======
+# Docker (recomendado para curso)
+npm run docker:up     # Iniciar com hot reload
+npm run docker:down   # Parar container
+
+# Desenvolvimento local
+npm run dev           # Desenvolvimento com nodemon
+>>>>>>> pattern-simple-factory
 npm start            # Produção local
 
 # Qualidade
 npm test             # Executar testes
+<<<<<<< HEAD
 npm run lint         # Verificar qualidade do código
+=======
+npm run lint         # Verificar código
+>>>>>>> pattern-simple-factory
 ```
 
 ## 📚 Como Estudar

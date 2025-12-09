@@ -1,6 +1,7 @@
 // src/app.js - Servidor principal da aplicação
-// VERSÃO COM PADRÕES SINGLETON E FACTORY METHOD APLICADOS
+// VERSÃO COM PADRÕES SINGLETON, SIMPLE FACTORY E FACTORY METHOD APLICADOS
 // Esta versão resolve problemas de configuração e criação de objetos
+// Demonstra a evolução: Hardcoded → Simple Factory → Factory Method
 
 const express = require('express');
 const cors = require('cors');
@@ -11,7 +12,10 @@ const path = require('path');
 // Agora temos uma única fonte de configuração confiável
 const configuracao = require('./padroes/singleton-configuracao');
 
-// ✅ SOLUÇÃO: Padrão Factory Method aplicado - Criação de produtos
+// ✅ SOLUÇÃO: Simple Factory implementado (padrão intermediário)
+const { SimpleProdutoFactory, SimpleFactoryDemo } = require('./padroes/simple-factory-produtos');
+
+// ✅ SOLUÇÃO: Padrão Factory Method aplicado - Evolução do Simple Factory
 const gerenciadorProdutos = require('./padroes/factory-produtos');
 
 const app = express();
@@ -124,7 +128,7 @@ app.get('/api/produtos', (req, res) => {
   logarInfo('Requisição para listar produtos');
   
   try {
-    // ✅ SOLUÇÃO: Usando Factory Method para criar produtos
+    // ✅ EVOLUÇÃO: Usando Factory Method (evolução do Simple Factory)
     const produtos = [
       gerenciadorProdutos.criarProduto('fisico', 'Livro Design Patterns', 89.90, { peso: 1.5 }),
       gerenciadorProdutos.criarProduto('digital', 'E-book JavaScript', 29.90, { formatoArquivo: 'EPUB' }),
@@ -143,7 +147,7 @@ app.post('/api/carrinho/adicionar', (req, res) => {
   const { tipo, nome, preco, quantidade } = req.body;
   
   try {
-    // ✅ SOLUÇÃO: Usando Factory Method para criar produto
+    // ✅ EVOLUÇÃO: Usando Factory Method (evolução do Simple Factory)
     const produto = gerenciadorProdutos.criarProduto(tipo, nome, preco);
     
     const item = adicionarAoCarrinho(produto, quantidade);
@@ -151,7 +155,7 @@ app.post('/api/carrinho/adicionar', (req, res) => {
     
   } catch (erro) {
     logarErro(`Erro ao adicionar ao carrinho: ${erro.message}`);
-    if (erro.message.includes('Tipo de produto não suportado')) {
+    if (erro.message.includes('Tipo de produto não suportado') || erro.message.includes('Tipo não suportado')) {
       return res.status(400).json({ erro: erro.message });
     }
     res.status(500).json({ erro: 'Erro interno do servidor' });
@@ -203,7 +207,55 @@ app.get('/api/singleton/demo', (req, res) => {
   });
 });
 
-// ✅ NOVA ROTA: Demonstra o padrão Factory Method EM AÇÃO
+// ✅ NOVA ROTA: Demonstra o padrão Simple Factory
+app.get('/api/simple-factory/demo', (req, res) => {
+  logarInfo('🏭 Demonstrando Simple Factory em ação...');
+  
+  try {
+    // Executar demonstração do Simple Factory
+    const resultadoDemo = SimpleFactoryDemo.executarDemo();
+    
+    // Comparação educativa com código hardcoded
+    const comparacao = {
+      antes: {
+        problema: "Criação hardcoded espalhada em vários arquivos",
+        exemplo: "if (tipo === 'fisico') return {...}; // Duplicado em 5 lugares!",
+        manutencao: "Alterar 5+ arquivos para adicionar novo tipo"
+      },
+      depois: {
+        solucao: "Simple Factory centraliza toda criação",
+        exemplo: "SimpleProdutoFactory.criarProduto('fisico', nome, preco)",
+        manutencao: "Alterar apenas 1 método para adicionar novo tipo"
+      },
+      limitacoes: SimpleProdutoFactory.demonstrarLimitacoes(),
+      evolucao: "Simple Factory → Factory Method (quando extensibilidade é crítica)"
+    };
+
+    res.json({
+      titulo: '🏭 Simple Factory Pattern - Demonstração Prática',
+      demoResultado: resultadoDemo,
+      comparacaoEducativa: comparacao,
+      tiposSuportados: SimpleProdutoFactory.obterTiposSuportados(),
+      melhorias: {
+        duplicacaoCode: "Eliminada 100%",
+        pontosModificacao: "5+ → 1",
+        consistencia: "100%",
+        simplicidade: "Máxima"
+      },
+      proximoPasso: "Evoluir para Factory Method quando extensibilidade for crítica",
+      linkDocumentacao: '/simple-factory-docs.html'
+    });
+    
+  } catch (erro) {
+    logarErro(`Erro na demonstração Simple Factory: ${erro.message}`);
+    res.status(500).json({ 
+      erro: 'Erro na demonstração',
+      detalhes: erro.message
+    });
+  }
+});
+
+// ✅ NOVA ROTA: Demonstra o padrão Factory Method EM AÇÃO (Evolução do Simple Factory)
 app.get('/api/factory/demo', (req, res) => {
   logarInfo('🏭 Demonstrando Factory Method em ação...');
   
@@ -237,7 +289,7 @@ app.get('/api/factory/demo', (req, res) => {
     logs.push('   Gerenciador → FabricaProdutoDigital.processarPedido()');
     logs.push('   Factory Digital → criarProduto() → new ProdutoDigital()');
     
-    const produtoDigital = gerenciadorProdutos.criarProduto('digital', 'E-book JavaScript', 29.90, { tamanhoMB: 50 });
+    const produtoDigital = gerenciadorProdutos.criarProduto('digital', 'E-book JavaScript', 29.90, { formatoArquivo: 'EPUB' });
     
     logs.push(`   ✅ Resultado: ${produtoDigital.constructor.name} criado!`);
     logs.push('');
@@ -270,26 +322,19 @@ app.get('/api/factory/demo', (req, res) => {
     // Restaura console.log
     console.log = originalLog;
     
-    // === COMPARAÇÃO ANTES vs DEPOIS ===
-    logs.push('🔍 COMPARAÇÃO: Código ANTES vs DEPOIS');
+    // === COMPARAÇÃO: Simple Factory vs Factory Method ===
+    logs.push('🔍 EVOLUÇÃO: Simple Factory → Factory Method');
     logs.push('');
-    logs.push('❌ ANTES (Hardcoded):');
-    logs.push('   function criarProduto(tipo, nome, preco) {');
-    logs.push('     if (tipo === "fisico") return { /* objeto físico */ };');
-    logs.push('     if (tipo === "digital") return { /* objeto digital */ };');
-    logs.push('     if (tipo === "servico") return { /* objeto serviço */ };');
-    logs.push('     return null; // ❌ Sem tratamento adequado');
-    logs.push('   }');
+    logs.push('📚 Simple Factory:');
+    logs.push('   SimpleProdutoFactory.criarProduto(tipo, ...) // Switch centralizado');
+    logs.push('   ❌ Precisa modificar factory para novo tipo');
     logs.push('');
-    logs.push('✅ DEPOIS (Factory Method):');
-    logs.push('   // Cada factory decide qual produto criar');
-    logs.push('   FabricaProdutoFisico.criarProduto() → ProdutoFisico');
-    logs.push('   FabricaProdutoDigital.criarProduto() → ProdutoDigital');
-    logs.push('   FabricaProdutoServico.criarProduto() → ProdutoServico');
-    logs.push('   // ✅ Extensível, testável, tratamento de erro');
+    logs.push('🏗️ Factory Method:');
+    logs.push('   new FabricaProdutoFisico().criarProduto() // Herança e polimorfismo');
+    logs.push('   ✅ Nova factory = novo tipo, sem modificar existentes');
     
     res.json({
-      titulo: '🏭 Factory Method Pattern - Demonstração Prática',
+      titulo: '🏭 Factory Method Pattern - Evolução do Simple Factory',
       processo: logs,
       produtosCriados: {
         fisico: {
@@ -309,13 +354,11 @@ app.get('/api/factory/demo', (req, res) => {
         }
       },
       erroTratado: erroTipoInvalido,
-      vantagensComprovadas: [
-        '✅ Cada factory cria apenas um tipo específico',
-        '✅ Cliente não precisa de switch/if complexos',
-        '✅ Fácil adicionar novos tipos (nova factory)',
-        '✅ Tratamento adequado de erros',
-        '✅ Princípio Open/Closed respeitado',
-        '✅ Responsabilidade única para cada factory'
+      evolucaoDoSimpleFactory: [
+        '✅ Extensibilidade: Simple Factory violava Open/Closed, Factory Method respeita',
+        '✅ Polimorfismo: Factory Method usa herança, Simple Factory usa switch',
+        '✅ Testabilidade: Factories isoladas vs método centralizado',
+        '✅ Escalabilidade: Novos tipos sem modificar código existente'
       ],
       factoryMethodEssencia: 'Subclasses decidem qual classe instanciar',
       linkDocumentacao: '/factory-method-docs.html'
@@ -330,12 +373,15 @@ app.get('/api/factory/demo', (req, res) => {
   }
 });
 
-// ✅ ROTA: Servir documentação do Singleton
+// ✅ ROTAS: Servir documentação dos padrões
 app.get('/docs/singleton', (req, res) => {
   res.sendFile(path.join(__dirname, '../public/singleton-docs.html'));
 });
 
-// ✅ ROTA: Servir documentação do Factory Method
+app.get('/docs/simple-factory', (req, res) => {
+  res.sendFile(path.join(__dirname, '../public/simple-factory-docs.html'));
+});
+
 app.get('/docs/factory-method', (req, res) => {
   res.sendFile(path.join(__dirname, '../public/factory-method-docs.html'));
 });
