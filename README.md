@@ -53,7 +53,7 @@ Este projeto demonstra como os padrões de projeto podem resolver problemas comu
 - Docker
 - Git
 
-### Executando com Docker
+### Executando com Docker (Recomendado)
 
 1. **Clone o repositório:**
 ```bash
@@ -61,13 +61,22 @@ git clone <url-do-repositorio>
 cd desingPatterns
 ```
 
-2. **Execute o container:**
+2. **Execute o container (com hot reload):**
 ```bash
-docker run -it -p 3000:3000 -v $(pwd):/app design-patterns-tutorial
+npm run docker:up
 ```
+O projeto irá:
+- 🚀 Iniciar na porta 3000
+- 🔄 Reiniciar automaticamente quando você editar o código
+- 💾 Persistir suas alterações entre sessões
 
 3. **Acesse a aplicação:**
-- Abra seu navegador em: `http://localhost:3000`
+- Aplicação: `http://localhost:3000`
+
+4. **Para parar:**
+```bash
+npm run docker:down
+```
 
 ### Desenvolvimento Local
 
@@ -76,9 +85,30 @@ docker run -it -p 3000:3000 -v $(pwd):/app design-patterns-tutorial
 npm install
 ```
 
-2. **Execute o servidor:**
+2. **Execute em modo desenvolvimento (com hot reload):**
+```bash
+npm run dev
+```
+
+3. **Ou execute em modo produção:**
 ```bash
 npm start
+```
+
+## 🔧 Comandos Úteis
+
+```bash
+# Docker (recomendado para curso)
+npm run docker:up     # Iniciar com hot reload
+npm run docker:down   # Parar container
+
+# Desenvolvimento local
+npm run dev           # Desenvolvimento com nodemon
+npm start            # Produção local
+
+# Qualidade
+npm test             # Executar testes
+npm run lint         # Verificar código
 ```
 
 ## 📚 Como Estudar

@@ -8,9 +8,8 @@
     "dev": "nodemon src/app.js",
     "test": "jest",
     "test:watch": "jest --watch",
-    "docker:build": "docker build -t design-patterns-tutorial .",
-    "docker:run": "docker-compose up",
-    "docker:stop": "docker-compose down",
+    "docker:up": "docker-compose up --build",
+    "docker:down": "docker-compose down",
     "lint": "eslint src/**/*.js",
     "format": "prettier --write src/**/*.js"
   },
