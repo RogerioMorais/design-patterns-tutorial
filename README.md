@@ -61,13 +61,23 @@ git clone <url-do-repositorio>
 cd desingPatterns
 ```
 
-2. **Execute o container:**
+2. **Execute o container (com hot reload):**
 ```bash
-docker run -it -p 3000:3000 -v $(pwd):/app design-patterns-tutorial
+docker-compose up --build
 ```
+O projeto irá:
+- 🚀 Iniciar na porta 3000
+- 🔄 Reiniciar automaticamente quando você editar o código
+- 💾 Persistir suas alterações entre sessões
 
 3. **Acesse a aplicação:**
-- Abra seu navegador em: `http://localhost:3000`
+- Aplicação: `http://localhost:3000`
+- API Singleton Demo: `http://localhost:3000/api/singleton/demo`
+
+4. **Para parar:**
+```bash
+docker-compose down
+```
 
 ### Desenvolvimento Local
 
@@ -76,9 +86,30 @@ docker run -it -p 3000:3000 -v $(pwd):/app design-patterns-tutorial
 npm install
 ```
 
-2. **Execute o servidor:**
+2. **Execute em modo desenvolvimento (com hot reload):**
+```bash
+npm run dev
+```
+
+3. **Ou execute em modo produção:**
 ```bash
 npm start
+```
+
+## 🔧 Comandos Úteis
+
+```bash
+# Docker
+npm run docker:up     # Iniciar com Docker (recomendado)
+npm run docker:down   # Parar container
+
+# Desenvolvimento
+npm run dev           # Desenvolvimento local com nodemon
+npm start            # Produção local
+
+# Qualidade
+npm test             # Executar testes
+npm run lint         # Verificar qualidade do código
 ```
 
 ## 📚 Como Estudar

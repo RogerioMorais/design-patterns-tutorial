@@ -1,27 +1,15 @@
 // src/app.js - Servidor principal da aplicação
-// VERSÃO INICIAL COM PROBLEMAS DE DESIGN INTENCIONAIS
-// Esta versão serve como base para demonstrar os problemas que os padrões resolvem
+// VERSÃO COM PADRÃO SINGLETON APLICADO
+// Esta versão resolve o problema de múltiplas configurações usando o padrão Singleton
 
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const path = require('path');
 
-// PROBLEMA 1: Violação do Singleton - Múltiplas configurações
-// Cada arquivo pode criar uma nova instância de configuração
-const configuracaoApp = {
-  porta: process.env.PORT || 3000,
-  ambiente: process.env.NODE_ENV || 'development',
-  versao: '1.0.0',
-  logLevel: 'info'
-};
-
-const configuracaoApp2 = {
-  porta: process.env.PORT || 3000,
-  ambiente: process.env.NODE_ENV || 'development',
-  versao: '1.0.0',
-  logLevel: 'debug' // Configuração inconsistente!
-};
+// ✅ SOLUÇÃO: Padrão Singleton aplicado
+// Agora temos uma única fonte de configuração confiável
+const configuracao = require('./padroes/singleton-configuracao');
 
 const app = express();
 
@@ -156,7 +144,8 @@ function criarPedido(clienteId, itens, enderecoEntrega, formaPagamento) {
 app.get('/health', (req, res) => {
   res.json({ 
     status: 'ok', 
-    versao: configuracaoApp.versao,
+    versao: configuracao.obter('versao'),
+    ambiente: configuracao.obter('ambiente'),
     timestamp: new Date().toISOString()
   });
 });
@@ -209,6 +198,39 @@ app.get('/api/historico', (req, res) => {
   res.json({ historico: historicoOperacoes });
 });
 
+// ✅ NOVA ROTA: Demonstra o padrão Singleton
+app.get('/api/singleton/demo', (req, res) => {
+  logarInfo('Demonstrando padrão Singleton');
+  
+  // Criar múltiplas "instâncias" - todas retornam a mesma
+  const ConfiguracaoSingleton = require('./padroes/singleton-configuracao');
+  const config1 = ConfiguracaoSingleton;
+  const config2 = require('./padroes/singleton-configuracao');
+  const config3 = ConfiguracaoSingleton.constructor.obterInstancia();
+  
+  res.json({
+    padrao: 'Singleton',
+    demonstracao: {
+      mesmaInstancia: config1 === config2 && config2 === config3,
+      configuracao1: config1.obterInfoDebug(),
+      configuracao2: config2.obterInfoDebug(), 
+      configuracao3: config3.obterInfoDebug(),
+      problemasResolvidos: [
+        'Configurações consistentes em toda aplicação',
+        'Uma única fonte de verdade',
+        'Economia de memória',
+        'Inicialização controlada'
+      ]
+    },
+    url_documentacao: '/docs/singleton'
+  });
+});
+
+// ✅ ROTA: Servir documentação do Singleton
+app.get('/docs/singleton', (req, res) => {
+  res.sendFile(path.join(__dirname, '../docs/padroes/singleton.md'));
+});
+
 // Middleware de tratamento de erros global
 app.use((err, req, res, next) => {
   logarErro(`Erro não tratado: ${err.message}`);
@@ -216,10 +238,16 @@ app.use((err, req, res, next) => {
 });
 
 // Iniciar servidor
-app.listen(configuracaoApp.porta, () => {
-  logarInfo(`Servidor rodando na porta ${configuracaoApp.porta}`);
-  logarInfo(`Ambiente: ${configuracaoApp.ambiente}`);
+app.listen(configuracao.obter('porta'), () => {
+  logarInfo(`Servidor rodando na porta ${configuracao.obter('porta')}`);
+  logarInfo(`Ambiente: ${configuracao.obter('ambiente')}`);
+  logarInfo(`Versão: ${configuracao.obter('versao')}`);
   logarInfo('Acesse: http://localhost:3000');
+  
+  // Debug da configuração singleton
+  if (configuracao.ehDesenvolvimento()) {
+    console.log('🔧 Debug Singleton:', configuracao.obterInfoDebug());
+  }
 });
 
 module.exports = app;
