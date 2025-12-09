@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Design Patterns Tutorial - E-commerce Didático</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <h1>🛒 E-commerce Didático</h1>
+        <p>Demonstração dos Problemas de Design - Versão Inicial</p>
+    </header>
+
+    <main>
+        <section class="problemas-section">
+            <h2>⚠️ Problemas de Design Identificados</h2>
+            <div class="problemas-grid">
+                <div class="problema-card">
+                    <h3>1. Violação do Singleton</h3>
+                    <p>Múltiplas configurações inconsistentes no código</p>
+                    <span class="padrao-solucao">Solução: Padrão Singleton</span>
+                </div>
+                <div class="problema-card">
+                    <h3>2. Factory Pattern Ausente</h3>
+                    <p>Criação de produtos hardcoded e acoplada</p>
+                    <span class="padrao-solucao">Solução: Factory Method</span>
+                </div>
+                <div class="problema-card">
+                    <h3>3. Observer Pattern Ausente</h3>
+                    <p>Sistema de logging acoplado e sem notificações</p>
+                    <span class="padrao-solucao">Solução: Padrão Observer</span>
+                </div>
+                <div class="problema-card">
+                    <h3>4. Strategy Pattern Ausente</h3>
+                    <p>Cálculo de desconto hardcoded e inflexível</p>
+                    <span class="padrao-solucao">Solução: Padrão Strategy</span>
+                </div>
+                <div class="problema-card">
+                    <h3>5. Command Pattern Ausente</h3>
+                    <p>Operações não encapsuladas, sem undo/redo</p>
+                    <span class="padrao-solucao">Solução: Padrão Command</span>
+                </div>
+                <div class="problema-card">
+                    <h3>6. Builder Pattern Ausente</h3>
+                    <p>Criação de pedidos complexa e propensa a erros</p>
+                    <span class="padrao-solucao">Solução: Padrão Builder</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="demo-section">
+            <h2>🎮 Demonstração Interativa</h2>
+            
+            <div class="demo-grid">
+                <div class="demo-card">
+                    <h3>Produtos Disponíveis</h3>
+                    <div id="produtos-lista">
+                        <p>Carregando produtos...</p>
+                    </div>
+                    <button id="carregar-produtos" class="btn btn-primary">Carregar Produtos</button>
+                </div>
+
+                <div class="demo-card">
+                    <h3>Carrinho de Compras</h3>
+                    <form id="form-carrinho">
+                        <select id="tipo-produto" required>
+                            <option value="">Selecione o tipo</option>
+                            <option value="fisico">Produto Físico</option>
+                            <option value="digital">Produto Digital</option>
+                            <option value="servico">Serviço</option>
+                        </select>
+                        <input type="text" id="nome-produto" placeholder="Nome do produto" required>
+                        <input type="number" id="preco-produto" placeholder="Preço" step="0.01" required>
+                        <input type="number" id="quantidade-produto" placeholder="Quantidade" min="1" required>
+                        <button type="submit" class="btn btn-secondary">Adicionar ao Carrinho</button>
+                    </form>
+                    <div id="resultado-carrinho"></div>
+                </div>
+
+                <div class="demo-card">
+                    <h3>Histórico de Operações</h3>
+                    <button id="carregar-historico" class="btn btn-tertiary">Ver Histórico</button>
+                    <div id="historico-lista"></div>
+                </div>
+
+                <div class="demo-card">
+                    <h3>Status da Aplicação</h3>
+                    <button id="verificar-status" class="btn btn-success">Verificar Status</button>
+                    <div id="status-app"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="branch-section">
+            <h2>🌿 Próximos Passos</h2>
+            <p>Vamos resolver estes problemas aplicando os padrões de projeto em branches específicas:</p>
+            <ol>
+                <li><code>git checkout pattern-singleton</code> - Resolver configurações inconsistentes</li>
+                <li><code>git checkout pattern-factory</code> - Melhorar criação de produtos</li>
+                <li><code>git checkout pattern-observer</code> - Implementar sistema de notificações</li>
+                <li><code>git checkout pattern-strategy</code> - Flexibilizar cálculo de descontos</li>
+                <li><code>git checkout pattern-command</code> - Adicionar undo/redo</li>
+                <li><code>git checkout pattern-builder</code> - Simplificar criação de pedidos</li>
+            </ol>
+        </section>
+    </main>
+
+    <footer>
+        <p>📚 Projeto Didático - Design Patterns Tutorial</p>
+        <p>Baseado no livro "Design Patterns" de Erich Gamma e outros</p>
+    </footer>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+services:
+  design-patterns-app:
+    build: .
+    container_name: design-patterns-tutorial
+    ports:
+      - "3000:3000"
+    volumes:
+      # Volume compartilhado para persistir alterações no código
+      - .:/app
+      - /app/node_modules  # Volume anônimo para node_modules
+    environment:
+      - NODE_ENV=development
+    restart: unless-stopped
+    networks:
+      - design-patterns-network
+
+networks:
+  design-patterns-network:
+    driver: bridge
+
+volumes:
+  node_modules:
