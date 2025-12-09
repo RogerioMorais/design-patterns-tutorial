@@ -17,9 +17,13 @@
             <h2>⚠️ Problemas de Design Identificados</h2>
             <div class="problemas-grid">
                 <div class="problema-card">
-                    <h3>1. Violação do Singleton</h3>
+                    <h3>1. ✅ Singleton Pattern</h3>
                     <p>Múltiplas configurações inconsistentes no código</p>
-                    <span class="padrao-solucao">Solução: Padrão Singleton</span>
+                    <span class="padrao-solucao">
+                        <a href="/docs/singleton" target="_blank" style="color: white; text-decoration: none;">
+                            📖 Padrão Aplicado - Ver Documentação
+                        </a>
+                    </span>
                 </div>
                 <div class="problema-card">
                     <h3>2. Factory Pattern Ausente</h3>
@@ -86,6 +90,7 @@
 
                 <div class="demo-card">
                     <h3>Status da Aplicação</h3>
+                    <p><small>🔧 Configuração agora gerenciada por Singleton</small></p>
                     <button id="verificar-status" class="btn btn-success">Verificar Status</button>
                     <div id="status-app"></div>
                 </div>

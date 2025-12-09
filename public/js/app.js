@@ -73,8 +73,8 @@ class InterfaceApp {
                 <h4>${produto.nome}</h4>
                 <p><strong>Tipo:</strong> ${produto.tipo}</p>
                 <p><strong>Preço:</strong> R$ ${produto.preco.toFixed(2)}</p>
-                <p><strong>Frete:</strong> R$ ${produto.calcularFrete().toFixed(2)}</p>
-                <small>${produto.toString()}</small>
+                <p><strong>Frete:</strong> R$ ${produto.frete.toFixed(2)}</p>
+                <small>${produto.descricao}</small>
             `;
             
             container.appendChild(item);
@@ -211,7 +211,9 @@ class InterfaceApp {
                 <h4>${icon} Status da Aplicação</h4>
                 <p><strong>Status:</strong> ${data.status}</p>
                 <p><strong>Versão:</strong> ${data.versao}</p>
+                <p><strong>Ambiente:</strong> ${data.ambiente}</p>
                 <p><strong>Timestamp:</strong> ${new Date(data.timestamp).toLocaleString('pt-BR')}</p>
+                <small style="color: #28a745;">🔧 Configuração gerenciada por Singleton</small>
             </div>
         `;
     }

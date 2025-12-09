@@ -109,6 +109,18 @@ section h2 {
     border-radius: 20px;
     font-size: 0.85rem;
     font-weight: 600;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.padrao-solucao:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.padrao-solucao a {
+    color: white !important;
+    text-decoration: none !important;
 }
 
 /* Formulários */

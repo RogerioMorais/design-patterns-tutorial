@@ -153,11 +153,35 @@ app.get('/health', (req, res) => {
 app.get('/api/produtos', (req, res) => {
   logarInfo('Requisição para listar produtos');
   
-  // Lista de produtos hardcoded
+  // Lista de produtos hardcoded - Adaptado para JSON
   const produtos = [
-    criarProduto('fisico', 'Livro Design Patterns', 89.90),
-    criarProduto('digital', 'E-book JavaScript', 29.90),
-    criarProduto('servico', 'Consultoria de Arquitetura', 150.00)
+    {
+      tipo: 'fisico',
+      nome: 'Livro Design Patterns',
+      preco: 89.90,
+      peso: 1.0,
+      dimensoes: { largura: 10, altura: 10, profundidade: 10 },
+      frete: 5.0, // peso * 5
+      descricao: 'Produto Físico: Livro Design Patterns'
+    },
+    {
+      tipo: 'digital', 
+      nome: 'E-book JavaScript',
+      preco: 29.90,
+      tamanhoArquivo: 100,
+      formatoArquivo: 'PDF',
+      frete: 0,
+      descricao: 'Produto Digital: E-book JavaScript'
+    },
+    {
+      tipo: 'servico',
+      nome: 'Consultoria de Arquitetura', 
+      preco: 150.00,
+      duracaoHoras: 2,
+      localAtendimento: 'online',
+      frete: 0,
+      descricao: 'Serviço: Consultoria de Arquitetura'
+    }
   ];
   
   res.json(produtos);
@@ -228,7 +252,7 @@ app.get('/api/singleton/demo', (req, res) => {
 
 // ✅ ROTA: Servir documentação do Singleton
 app.get('/docs/singleton', (req, res) => {
-  res.sendFile(path.join(__dirname, '../docs/padroes/singleton.md'));
+  res.sendFile(path.join(__dirname, '../public/singleton-docs.html'));
 });
 
 // Middleware de tratamento de erros global
@@ -239,10 +263,11 @@ app.use((err, req, res, next) => {
 
 // Iniciar servidor
 app.listen(configuracao.obter('porta'), () => {
-  logarInfo(`Servidor rodando na porta ${configuracao.obter('porta')}`);
+  logarInfo(`🚀 Servidor rodando na porta ${configuracao.obter('porta')}`);
   logarInfo(`Ambiente: ${configuracao.obter('ambiente')}`);
   logarInfo(`Versão: ${configuracao.obter('versao')}`);
   logarInfo('Acesse: http://localhost:3000');
+  logarInfo('✨ HOT RELOAD ATIVO - Edite arquivos e veja as mudanças!');
   
   // Debug da configuração singleton
   if (configuracao.ehDesenvolvimento()) {
